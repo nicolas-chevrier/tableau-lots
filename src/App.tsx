@@ -3,9 +3,11 @@ import BandeauSynthese from './composants/BandeauSynthese';
 import Entete from './composants/Entete';
 import ErreurStockage from './composants/ErreurStockage';
 import EtatVide from './composants/EtatVide';
+import FenetreImport from './composants/FenetreImport';
 import FenetreLivraison from './composants/FenetreLivraison';
 import FenetreLot from './composants/FenetreLot';
 import FenetreSuppression from './composants/FenetreSuppression';
+import ImportExport from './composants/ImportExport';
 import ListeLots from './composants/ListeLots';
 import { ENVIRONNEMENTS } from './donnees/environnements';
 import { projetExemple } from './donnees/exemple';
@@ -15,12 +17,14 @@ import type { EnvironnementId, Lot, Projet } from './donnees/types';
 
 type Fenetre =
   | { type: 'ajout' }
+  | { type: 'import'; projet: Projet }
   | { type: 'modification' | 'suppression'; lot: Lot }
   | { type: 'livraison'; lot: Lot; environnement: EnvironnementId };
 
 export default function App() {
   const [lecture, setLecture] = useState(lireProjet);
   const [fenetre, setFenetre] = useState<Fenetre | null>(null);
+  const [erreurImport, setErreurImport] = useState(false);
   const fermer = useCallback(() => setFenetre(null), []);
   const nom = lecture.ok ? lecture.projet.nom : null;
 
@@ -51,9 +55,26 @@ export default function App() {
 
   const ajouter = () => setFenetre({ type: 'ajout' });
 
+  function proposerImport(importe: Projet | null) {
+    setErreurImport(importe === null);
+    if (importe) setFenetre({ type: 'import', projet: importe });
+  }
+
   return (
     <main>
-      <Entete nom={projet.nom} onRenommer={(nouveauNom) => enregistrer({ ...projet, nom: nouveauNom })} />
+      <Entete nom={projet.nom} onRenommer={(nouveauNom) => enregistrer({ ...projet, nom: nouveauNom })}>
+        <ImportExport projet={projet} onFichierLu={proposerImport} />
+      </Entete>
+      {erreurImport && (
+        <div className="erreur-import">
+          <p role="alert" className="erreur">
+            Fichier invalide : impossible d'importer ces données.
+          </p>
+          <button type="button" onClick={() => setErreurImport(false)}>
+            Fermer
+          </button>
+        </div>
+      )}
       {projet.lots.length === 0 ? (
         <EtatVide onAjouterLot={ajouter} onChargerExemple={() => enregistrer(projetExemple())} />
       ) : (
@@ -73,6 +94,16 @@ export default function App() {
             onSupprimerLot={(lot) => setFenetre({ type: 'suppression', lot })}
           />
         </>
+      )}
+      {fenetre?.type === 'import' && (
+        <FenetreImport
+          nombreLots={fenetre.projet.lots.length}
+          onRemplacer={() => {
+            enregistrer(fenetre.projet);
+            fermer();
+          }}
+          onFermer={fermer}
+        />
       )}
       {fenetre?.type === 'ajout' && (
         <FenetreLot
