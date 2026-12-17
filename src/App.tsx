@@ -1,14 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Entete from './composants/Entete';
 import ErreurStockage from './composants/ErreurStockage';
 import EtatVide from './composants/EtatVide';
+import FenetreLot from './composants/FenetreLot';
+import FenetreSuppression from './composants/FenetreSuppression';
 import ListeLots from './composants/ListeLots';
 import { projetExemple } from './donnees/exemple';
+import { creerLot, modifierLot, supprimerLot } from './donnees/lots';
 import { ecrireProjet, lireProjet, projetVide } from './donnees/stockage';
-import type { Projet } from './donnees/types';
+import type { Lot, Projet } from './donnees/types';
+
+type Fenetre = { type: 'ajout' } | { type: 'modification' | 'suppression'; lot: Lot };
 
 export default function App() {
   const [lecture, setLecture] = useState(lireProjet);
+  const [fenetre, setFenetre] = useState<Fenetre | null>(null);
+  const fermer = useCallback(() => setFenetre(null), []);
   const nom = lecture.ok ? lecture.projet.nom : null;
 
   useEffect(() => {
@@ -31,30 +38,53 @@ export default function App() {
 
   const { projet } = lecture;
 
+  function enregistrerLots(lots: Lot[]) {
+    enregistrer({ ...projet, lots });
+    fermer();
+  }
+
+  const ajouter = () => setFenetre({ type: 'ajout' });
+
   return (
     <main>
       <Entete nom={projet.nom} onRenommer={(nouveauNom) => enregistrer({ ...projet, nom: nouveauNom })} />
       {projet.lots.length === 0 ? (
-        <EtatVide
-          // La fenêtre d'ajout de lot viendra avec une tâche ultérieure.
-          onAjouterLot={() => {}}
-          onChargerExemple={() => enregistrer(projetExemple())}
-        />
+        <EtatVide onAjouterLot={ajouter} onChargerExemple={() => enregistrer(projetExemple())} />
       ) : (
         <>
           <div className="barre-lots">
-            {/* Les fenêtres de saisie viendront avec des tâches ultérieures. */}
-            <button type="button" onClick={() => {}}>
+            <button type="button" onClick={ajouter}>
               Ajouter un lot
             </button>
           </div>
           <ListeLots
             lots={projet.lots}
+            // La fenêtre de livraison viendra avec une tâche ultérieure.
             onOuvrirLivraison={() => {}}
-            onModifierLot={() => {}}
-            onSupprimerLot={() => {}}
+            onModifierLot={(lot) => setFenetre({ type: 'modification', lot })}
+            onSupprimerLot={(lot) => setFenetre({ type: 'suppression', lot })}
           />
         </>
+      )}
+      {fenetre?.type === 'ajout' && (
+        <FenetreLot
+          onEnregistrer={(saisie) => enregistrerLots([...projet.lots, creerLot(saisie)])}
+          onFermer={fermer}
+        />
+      )}
+      {fenetre?.type === 'modification' && (
+        <FenetreLot
+          lot={fenetre.lot}
+          onEnregistrer={(saisie) => enregistrerLots(modifierLot(projet.lots, fenetre.lot.id, saisie))}
+          onFermer={fermer}
+        />
+      )}
+      {fenetre?.type === 'suppression' && (
+        <FenetreSuppression
+          lot={fenetre.lot}
+          onSupprimer={() => enregistrerLots(supprimerLot(projet.lots, fenetre.lot.id))}
+          onFermer={fermer}
+        />
       )}
     </main>
   );
