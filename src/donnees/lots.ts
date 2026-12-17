@@ -16,6 +16,20 @@ export function modifierLot(lots: Lot[], id: string, { nom, description }: Saisi
   return lots.map((lot) => (lot.id === id ? { ...lot, nom, description } : lot));
 }
 
+/** Remplace la livraison d'un lot dans un environnement. */
+export function modifierLivraison(
+  lots: Lot[],
+  id: string,
+  environnement: EnvironnementId,
+  livraison: Livraison,
+): Lot[] {
+  return lots.map((lot) =>
+    lot.id === id
+      ? { ...lot, livraisons: { ...lot.livraisons, [environnement]: livraison } }
+      : lot,
+  );
+}
+
 export function supprimerLot(lots: Lot[], id: string): Lot[] {
   return lots.filter((lot) => lot.id !== id);
 }

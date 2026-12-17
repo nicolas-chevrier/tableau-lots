@@ -247,10 +247,21 @@ textarea {
   gap: 0.35rem;
 }
 
-.modale form input,
+.modale form input:not([type='checkbox']),
 .modale textarea {
   width: 100%;
   padding: 0.35rem 0.5rem;
+}
+
+.sous-titre {
+  margin: -0.5rem 0 0.75rem;
+  color: #4b5563;
+}
+
+.champ-coche {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .modale textarea {
