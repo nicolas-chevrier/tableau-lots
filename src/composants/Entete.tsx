@@ -1,11 +1,20 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 
 interface Props {
   nom: string;
   onRenommer: (nom: string) => void;
+  /** Actions affichées à droite de l'en-tête. */
+  children?: ReactNode;
 }
 
-export default function Entete({ nom, onRenommer }: Props) {
+export default function Entete({ nom, onRenommer, children }: Props) {
   const [edition, setEdition] = useState(false);
   const [saisie, setSaisie] = useState('');
   const [erreur, setErreur] = useState(false);
@@ -83,6 +92,7 @@ export default function Entete({ nom, onRenommer }: Props) {
           </button>
         </>
       )}
+      {children}
     </header>
   );
 }

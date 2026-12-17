@@ -23,6 +23,11 @@ export function lireProjet(): Lecture {
   return projet ? { ok: true, projet } : { ok: false };
 }
 
+/** Format § 4.4, commun au stockage et à l'export. */
+export function serialiserProjet(projet: Projet): string {
+  return JSON.stringify({ version: VERSION_FORMAT, projet });
+}
+
 export function ecrireProjet(projet: Projet): void {
-  localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ version: VERSION_FORMAT, projet }));
+  localStorage.setItem(CLE_STOCKAGE, serialiserProjet(projet));
 }

@@ -76,6 +76,25 @@ button {
   margin: 0;
 }
 
+.import-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.erreur-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.erreur-import p {
+  margin: 0;
+}
+
 .etat {
   display: flex;
   flex-direction: column;
