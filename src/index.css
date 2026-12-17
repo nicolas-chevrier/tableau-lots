@@ -91,6 +91,64 @@ button {
   color: #b91c1c;
 }
 
+.synthese {
+  margin-bottom: 1rem;
+}
+
+.synthese-phrase {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+/* En dessous de 768 px, les tuiles passent à la ligne. */
+.synthese-tuiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tuile {
+  display: flex;
+  flex: 1 1 8rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.tuile-libelle {
+  font-weight: 600;
+}
+
+.barre-progression {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+
+.barre-progression div {
+  height: 100%;
+  background: #15803d;
+}
+
+/* À partir de 768 px, les 5 tuiles tiennent sur une seule ligne. */
+@media (width >= 768px) {
+  .synthese-tuiles {
+    flex-wrap: nowrap;
+  }
+
+  .tuile {
+    flex-basis: 0;
+  }
+}
+
 .barre-lots {
   display: flex;
   justify-content: flex-end;
