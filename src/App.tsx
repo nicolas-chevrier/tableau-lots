@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import BandeauSynthese from './composants/BandeauSynthese';
 import Entete from './composants/Entete';
 import ErreurStockage from './composants/ErreurStockage';
 import EtatVide from './composants/EtatVide';
@@ -57,6 +58,7 @@ export default function App() {
         <EtatVide onAjouterLot={ajouter} onChargerExemple={() => enregistrer(projetExemple())} />
       ) : (
         <>
+          <BandeauSynthese lots={projet.lots} />
           <div className="barre-lots">
             <button type="button" onClick={ajouter}>
               Ajouter un lot
