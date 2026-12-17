@@ -55,7 +55,7 @@ describe('App', () => {
     cliquer("Charger des données d'exemple");
     recharger();
     expect(titre()).toHaveTextContent('Projet exemple');
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+    expect(screen.getAllByRole('rowheader').map((th) => th.querySelector('strong')?.textContent)).toEqual([
       'Lot 1',
       'Lot 2',
       'Lot 3',

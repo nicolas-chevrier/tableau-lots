@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Entete from './composants/Entete';
 import ErreurStockage from './composants/ErreurStockage';
 import EtatVide from './composants/EtatVide';
+import ListeLots from './composants/ListeLots';
 import { projetExemple } from './donnees/exemple';
 import { ecrireProjet, lireProjet, projetVide } from './donnees/stockage';
 import type { Projet } from './donnees/types';
@@ -40,11 +41,20 @@ export default function App() {
           onChargerExemple={() => enregistrer(projetExemple())}
         />
       ) : (
-        <ul>
-          {projet.lots.map((lot) => (
-            <li key={lot.id}>{lot.nom}</li>
-          ))}
-        </ul>
+        <>
+          <div className="barre-lots">
+            {/* Les fenêtres de saisie viendront avec des tâches ultérieures. */}
+            <button type="button" onClick={() => {}}>
+              Ajouter un lot
+            </button>
+          </div>
+          <ListeLots
+            lots={projet.lots}
+            onOuvrirLivraison={() => {}}
+            onModifierLot={() => {}}
+            onSupprimerLot={() => {}}
+          />
+        </>
       )}
     </main>
   );

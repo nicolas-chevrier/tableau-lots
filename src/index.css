@@ -8,8 +8,6 @@ html,
 body {
   margin: 0;
   padding: 0;
-  max-width: 100%;
-  overflow-x: hidden;
 }
 
 body {
@@ -91,4 +89,125 @@ button {
 
 .erreur {
   color: #b91c1c;
+}
+
+.barre-lots {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.tableau {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.tableau th,
+.tableau td {
+  padding: 0.5rem 0.25rem;
+  border: 1px solid #e5e7eb;
+  text-align: center;
+  vertical-align: top;
+}
+
+.tableau tbody th {
+  font-weight: normal;
+  text-align: left;
+}
+
+.colonne-lot {
+  width: 17%;
+}
+
+.colonne-actions {
+  width: 14%;
+  min-width: 6.5rem;
+}
+
+.description {
+  display: block;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.case-livraison {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.25rem;
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.case-livraison:hover {
+  border-color: #9ca3af;
+}
+
+.pastille {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #374151;
+  background: #e5e7eb;
+}
+
+.pastille-livre {
+  color: #fff;
+  background: #15803d;
+}
+
+.actions-lot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.actions-lot button {
+  padding: 0.25rem 0.4rem;
+  font-size: 0.85rem;
+}
+
+.cartes {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.carte {
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.carte h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.carte p {
+  margin: 0;
+}
+
+.carte ul {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+  border-top: 1px solid #e5e7eb;
 }
