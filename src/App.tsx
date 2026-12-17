@@ -2,15 +2,20 @@ import { useCallback, useEffect, useState } from 'react';
 import Entete from './composants/Entete';
 import ErreurStockage from './composants/ErreurStockage';
 import EtatVide from './composants/EtatVide';
+import FenetreLivraison from './composants/FenetreLivraison';
 import FenetreLot from './composants/FenetreLot';
 import FenetreSuppression from './composants/FenetreSuppression';
 import ListeLots from './composants/ListeLots';
+import { ENVIRONNEMENTS } from './donnees/environnements';
 import { projetExemple } from './donnees/exemple';
-import { creerLot, modifierLot, supprimerLot } from './donnees/lots';
+import { creerLot, modifierLivraison, modifierLot, supprimerLot } from './donnees/lots';
 import { ecrireProjet, lireProjet, projetVide } from './donnees/stockage';
-import type { Lot, Projet } from './donnees/types';
+import type { EnvironnementId, Lot, Projet } from './donnees/types';
 
-type Fenetre = { type: 'ajout' } | { type: 'modification' | 'suppression'; lot: Lot };
+type Fenetre =
+  | { type: 'ajout' }
+  | { type: 'modification' | 'suppression'; lot: Lot }
+  | { type: 'livraison'; lot: Lot; environnement: EnvironnementId };
 
 export default function App() {
   const [lecture, setLecture] = useState(lireProjet);
@@ -59,8 +64,9 @@ export default function App() {
           </div>
           <ListeLots
             lots={projet.lots}
-            // La fenêtre de livraison viendra avec une tâche ultérieure.
-            onOuvrirLivraison={() => {}}
+            onOuvrirLivraison={(lot, environnement) =>
+              setFenetre({ type: 'livraison', lot, environnement })
+            }
             onModifierLot={(lot) => setFenetre({ type: 'modification', lot })}
             onSupprimerLot={(lot) => setFenetre({ type: 'suppression', lot })}
           />
@@ -76,6 +82,19 @@ export default function App() {
         <FenetreLot
           lot={fenetre.lot}
           onEnregistrer={(saisie) => enregistrerLots(modifierLot(projet.lots, fenetre.lot.id, saisie))}
+          onFermer={fermer}
+        />
+      )}
+      {fenetre?.type === 'livraison' && (
+        <FenetreLivraison
+          nomLot={fenetre.lot.nom}
+          environnement={ENVIRONNEMENTS.find((e) => e.id === fenetre.environnement)!.libelle}
+          livraison={fenetre.lot.livraisons[fenetre.environnement]}
+          onEnregistrer={(livraison) =>
+            enregistrerLots(
+              modifierLivraison(projet.lots, fenetre.lot.id, fenetre.environnement, livraison),
+            )
+          }
           onFermer={fermer}
         />
       )}
