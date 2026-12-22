@@ -45,6 +45,19 @@ describe('analyserDonnees', () => {
     expect(analyserDonnees(avecLotAltere(alterer))).toBeNull();
   });
 
+  it('lit les données antérieures aux dates prévues, et refuse une date prévue mal formée', () => {
+    const ancien = avecLotAltere((lot) => {
+      for (const livraison of Object.values<any>(lot.livraisons)) delete livraison.datePrevue;
+    });
+    expect(analyserDonnees(ancien)?.lots[0].livraisons.dev).toEqual({
+      livre: true,
+      date: '2026-09-01',
+      version: '1.0.0',
+    });
+    const malFormee = avecLotAltere((lot) => (lot.livraisons.dev.datePrevue = 'mars'));
+    expect(analyserDonnees(malFormee)).toBeNull();
+  });
+
   it("efface la date et la version d'une livraison non faite", () => {
     const projet = analyserDonnees(avecLotAltere((lot) => (lot.livraisons.dev.livre = false)));
     expect(projet?.lots[0].livraisons.dev).toEqual({ livre: false });

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import BandeauSynthese from './composants/BandeauSynthese';
+import ChoixVue, { type Vue } from './composants/ChoixVue';
+import Chronogramme from './composants/Chronogramme';
 import Entete from './composants/Entete';
 import ErreurStockage from './composants/ErreurStockage';
 import EtatVide from './composants/EtatVide';
@@ -24,6 +26,7 @@ type Fenetre =
 export default function App() {
   const [lecture, setLecture] = useState(lireProjet);
   const [fenetre, setFenetre] = useState<Fenetre | null>(null);
+  const [vue, setVue] = useState<Vue>('tableau');
   const [erreurImport, setErreurImport] = useState(false);
   const fermer = useCallback(() => setFenetre(null), []);
   const nom = lecture.ok ? lecture.projet.nom : null;
@@ -54,6 +57,8 @@ export default function App() {
   }
 
   const ajouter = () => setFenetre({ type: 'ajout' });
+  const ouvrirLivraison = (lot: Lot, environnement: EnvironnementId) =>
+    setFenetre({ type: 'livraison', lot, environnement });
 
   function proposerImport(importe: Projet | null) {
     setErreurImport(importe === null);
@@ -79,20 +84,31 @@ export default function App() {
         <EtatVide onAjouterLot={ajouter} onChargerExemple={() => enregistrer(projetExemple())} />
       ) : (
         <>
-          <BandeauSynthese lots={projet.lots} />
-          <div className="barre-lots">
-            <button type="button" onClick={ajouter}>
-              Ajouter un lot
-            </button>
+          <div className={vue === 'tableau' ? 'tete-lots tete-alignee' : 'tete-lots'}>
+            <BandeauSynthese lots={projet.lots} />
+            <div className="barre-lots">
+              <ChoixVue vue={vue} onChoisir={setVue} />
+              <button type="button" className="bouton-principal" onClick={ajouter}>
+                Ajouter un lot
+              </button>
+            </div>
           </div>
-          <ListeLots
-            lots={projet.lots}
-            onOuvrirLivraison={(lot, environnement) =>
-              setFenetre({ type: 'livraison', lot, environnement })
-            }
-            onModifierLot={(lot) => setFenetre({ type: 'modification', lot })}
-            onSupprimerLot={(lot) => setFenetre({ type: 'suppression', lot })}
-          />
+          {vue === 'chronogramme' ? (
+            <Chronogramme
+              lots={projet.lots}
+              onOuvrirLivraison={ouvrirLivraison}
+              onModifierLivraison={(lot, environnement, livraison) =>
+                enregistrerLots(modifierLivraison(projet.lots, lot.id, environnement, livraison))
+              }
+            />
+          ) : (
+            <ListeLots
+              lots={projet.lots}
+              onOuvrirLivraison={ouvrirLivraison}
+              onModifierLot={(lot) => setFenetre({ type: 'modification', lot })}
+              onSupprimerLot={(lot) => setFenetre({ type: 'suppression', lot })}
+            />
+          )}
         </>
       )}
       {fenetre?.type === 'import' && (

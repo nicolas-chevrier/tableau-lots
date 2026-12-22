@@ -1,7 +1,7 @@
 import type { Livraison, Projet } from './types';
 
 const livre = (date: string, version: string): Livraison => ({ livre: true, date, version });
-const nonLivre = (): Livraison => ({ livre: false });
+const prevu = (datePrevue: string): Livraison => ({ livre: false, datePrevue });
 
 /** Données d'exemple (§ 4.3), avec de nouveaux identifiants à chaque appel. */
 export function projetExemple(): Projet {
@@ -28,8 +28,8 @@ export function projetExemple(): Projet {
           dev: livre('2026-10-20', '2.0.0'),
           ia: livre('2026-11-05', '2.0.0'),
           iia: livre('2026-11-25', '2.0.2'),
-          preprod: nonLivre(),
-          prod: nonLivre(),
+          preprod: prevu('2027-01-11'),
+          prod: prevu('2027-02-01'),
         },
       },
       {
@@ -38,10 +38,10 @@ export function projetExemple(): Projet {
         description: 'Tableaux de bord',
         livraisons: {
           dev: livre('2026-12-01', '3.0.0-rc1'),
-          ia: nonLivre(),
-          iia: nonLivre(),
-          preprod: nonLivre(),
-          prod: nonLivre(),
+          ia: prevu('2027-02-15'),
+          iia: prevu('2027-03-15'),
+          preprod: prevu('2027-04-12'),
+          prod: prevu('2027-05-10'),
         },
       },
     ],

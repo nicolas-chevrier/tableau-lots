@@ -8,7 +8,7 @@ export default function ErreurStockage({ onReinitialiser }: Props) {
       <p role="alert" className="erreur">
         Les données enregistrées sont illisibles.
       </p>
-      <button type="button" onClick={onReinitialiser}>
+      <button type="button" className="bouton-principal" onClick={onReinitialiser}>
         Réinitialiser les données
       </button>
     </section>

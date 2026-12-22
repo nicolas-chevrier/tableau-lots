@@ -13,17 +13,21 @@ function estTexteNonVide(valeur: unknown): valeur is string {
   return typeof valeur === 'string' && valeur.trim() !== '';
 }
 
+function estDateFacultative(valeur: unknown): valeur is string | undefined {
+  return valeur === undefined || (typeof valeur === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valeur));
+}
+
 function lireLivraison(valeur: unknown): Livraison | null {
   if (!estObjet(valeur) || typeof valeur.livre !== 'boolean') return null;
-  const { livre, date, version } = valeur;
-  if (date !== undefined && (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date))) {
-    return null;
-  }
+  const { livre, datePrevue, date, version } = valeur;
+  if (!estDateFacultative(date) || !estDateFacultative(datePrevue)) return null;
   if (version !== undefined && typeof version !== 'string') return null;
   // Une livraison non faite ne porte ni date ni version (§ 4.1).
-  if (!livre) return { livre };
+  const prevision = datePrevue !== undefined && { datePrevue };
+  if (!livre) return { livre, ...prevision };
   return {
     livre,
+    ...prevision,
     ...(date !== undefined && { date }),
     ...(version !== undefined && { version }),
   };

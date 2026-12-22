@@ -14,7 +14,7 @@ export default function BandeauSynthese({ lots }: { lots: Lot[] }) {
         {synthese.map(({ id, libelle, livres, pourcentage }) => (
           <li key={id} className="tuile">
             <span className="tuile-libelle">{libelle}</span>
-            <span>
+            <span className="tuile-compte">
               {livres} / {lots.length}
             </span>
             <div

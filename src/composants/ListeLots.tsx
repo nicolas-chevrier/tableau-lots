@@ -7,6 +7,25 @@ import CaseLivraison from './CaseLivraison';
 /** Seuil responsive (§ 8) : tableau à partir de 768 px inclus, cartes en dessous. */
 export const REQUETE_ETROIT = '(width < 768px)';
 
+/**
+ * Classes du tracé reliant les environnements d'un lot : un tronçon est plein quand
+ * les deux environnements qu'il relie sont livrés.
+ */
+function classesTrace(lot: Lot, rang: number): string {
+  const livre = (i: number) => {
+    const environnement = ENVIRONNEMENTS[i];
+    return environnement !== undefined && lot.livraisons[environnement.id].livre;
+  };
+  return [
+    'etape',
+    livre(rang) && 'etape-livree',
+    livre(rang) && livre(rang - 1) && 'relie-avant',
+    livre(rang) && livre(rang + 1) && 'relie-apres',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 interface Props {
   lots: Lot[];
   onOuvrirLivraison: (lot: Lot, environnement: EnvironnementId) => void;
@@ -42,8 +61,8 @@ export default function ListeLots({ lots, onOuvrirLivraison, onModifierLot, onSu
             <h2>{lot.nom}</h2>
             {lot.description && <p className="description">{lot.description}</p>}
             <ul>
-              {ENVIRONNEMENTS.map(({ id, libelle }) => (
-                <li key={id}>
+              {ENVIRONNEMENTS.map(({ id, libelle }, rang) => (
+                <li key={id} className={classesTrace(lot, rang)}>
                   <span>{libelle}</span>
                   {caseLivraison(lot, id, libelle)}
                 </li>
@@ -80,8 +99,10 @@ export default function ListeLots({ lots, onOuvrirLivraison, onModifierLot, onSu
               <strong>{lot.nom}</strong>
               {lot.description && <span className="description">{lot.description}</span>}
             </th>
-            {ENVIRONNEMENTS.map(({ id, libelle }) => (
-              <td key={id}>{caseLivraison(lot, id, libelle)}</td>
+            {ENVIRONNEMENTS.map(({ id, libelle }, rang) => (
+              <td key={id} className={classesTrace(lot, rang)}>
+                {caseLivraison(lot, id, libelle)}
+              </td>
             ))}
             <td>{actions(lot)}</td>
           </tr>

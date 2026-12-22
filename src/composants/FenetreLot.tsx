@@ -52,7 +52,7 @@ export default function FenetreLot({ lot, onEnregistrer, onFermer }: Props) {
           onChange={(e) => setDescription(e.target.value)}
         />
         <div className="modale-actions">
-          <button type="submit">Enregistrer</button>
+          <button type="submit" className="bouton-principal">Enregistrer</button>
           <button type="button" onClick={onFermer}>
             Annuler
           </button>

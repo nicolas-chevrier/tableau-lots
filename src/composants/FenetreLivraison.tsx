@@ -20,6 +20,7 @@ export default function FenetreLivraison({
   onFermer,
 }: Props) {
   const [livre, setLivre] = useState(livraison.livre);
+  const [datePrevue, setDatePrevue] = useState(livraison.datePrevue ?? '');
   const [date, setDate] = useState(livraison.date ?? '');
   const [version, setVersion] = useState(livraison.version ?? '');
 
@@ -30,7 +31,7 @@ export default function FenetreLivraison({
 
   function enregistrer(evenement: FormEvent) {
     evenement.preventDefault();
-    onEnregistrer(normaliserLivraison({ livre, date, version }));
+    onEnregistrer(normaliserLivraison({ livre, datePrevue, date, version }));
   }
 
   return (
@@ -39,8 +40,21 @@ export default function FenetreLivraison({
         {nomLot} – {environnement}
       </p>
       <form onSubmit={enregistrer}>
+        <label htmlFor="date-prevue">Date prévue</label>
+        <input
+          id="date-prevue"
+          type="date"
+          max="9999-12-31"
+          value={datePrevue}
+          onChange={(e) => setDatePrevue(e.target.value)}
+        />
         <label className="champ-coche">
-          <input type="checkbox" checked={livre} onChange={(e) => cocher(e.target.checked)} />
+          <input
+            type="checkbox"
+            data-focus-initial
+            checked={livre}
+            onChange={(e) => cocher(e.target.checked)}
+          />
           Livré
         </label>
         <label htmlFor="date-livraison">Date de livraison</label>
@@ -64,7 +78,7 @@ export default function FenetreLivraison({
           onChange={(e) => setVersion(e.target.value)}
         />
         <div className="modale-actions">
-          <button type="submit">Enregistrer</button>
+          <button type="submit" className="bouton-principal">Enregistrer</button>
           <button type="button" onClick={onFermer}>
             Annuler
           </button>

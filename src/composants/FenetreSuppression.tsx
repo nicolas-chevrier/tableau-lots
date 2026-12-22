@@ -12,7 +12,7 @@ export default function FenetreSuppression({ lot, onSupprimer, onFermer }: Props
     <Modale titre="Supprimer le lot" onFermer={onFermer}>
       <p>Supprimer définitivement le lot « {lot.nom} » ?</p>
       <div className="modale-actions">
-        <button type="button" onClick={onSupprimer}>
+        <button type="button" className="bouton-danger" onClick={onSupprimer}>
           Supprimer
         </button>
         {/* Focus sur « Annuler » : une validation réflexe au clavier ne supprime rien. */}

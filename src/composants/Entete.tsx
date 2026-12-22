@@ -74,7 +74,7 @@ export default function Entete({ nom, onRenommer, children }: Props) {
             value={saisie}
             onChange={(e) => setSaisie(e.target.value)}
           />
-          <button type="submit">Valider</button>
+          <button type="submit" className="bouton-principal">Valider</button>
           <button type="button" onClick={fermer}>
             Annuler
           </button>
@@ -87,7 +87,12 @@ export default function Entete({ nom, onRenommer, children }: Props) {
       ) : (
         <>
           <h1>{nom}</h1>
-          <button ref={boutonRenommer} type="button" onClick={ouvrir}>
+          <button
+            ref={boutonRenommer}
+            type="button"
+            className="bouton-discret"
+            onClick={ouvrir}
+          >
             Renommer le projet
           </button>
         </>

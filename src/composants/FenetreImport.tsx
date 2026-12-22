@@ -14,7 +14,7 @@ export default function FenetreImport({ nombreLots, onRemplacer, onFermer }: Pro
         Continuer ?
       </p>
       <div className="modale-actions">
-        <button type="button" onClick={onRemplacer}>
+        <button type="button" className="bouton-principal" onClick={onRemplacer}>
           Remplacer
         </button>
         {/* Focus sur « Annuler » : une validation réflexe au clavier n'écrase rien. */}

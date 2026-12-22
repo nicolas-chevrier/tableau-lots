@@ -1,3 +1,25 @@
+/*
+ * Chaque lot est dessiné comme une ligne dont les environnements sont les arrêts :
+ * le tracé vert montre jusqu'où il est livré. Le reste de la page reste discret.
+ */
+:root {
+  color-scheme: light;
+  --encre: #17233c;
+  --encre-douce: #526078;
+  --fond: #e9eef4;
+  --surface: #fff;
+  --filet: #d5dde7;
+  --trace: #bcc8d6;
+  --gris-prevu: #7886a0;
+  --bleu: #23408e;
+  --bleu-fonce: #182e6b;
+  --vert: #14784a;
+  --rouge: #b3261e;
+  --colonne-lot: 21%;
+  --colonne-actions: 13%;
+  --pastille: 1.75rem;
+}
+
 *,
 *::before,
 *::after {
@@ -11,22 +33,26 @@ body {
 }
 
 body {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  font-family: 'Overpass Variable', 'Segoe UI', system-ui, sans-serif;
   line-height: 1.5;
-  color: #1f2937;
-  background: #f9fafb;
+  color: var(--encre);
+  background: var(--fond);
 }
 
 main {
-  max-width: 1200px;
+  max-width: 120rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1.25rem 1rem 3rem;
 }
 
 h1 {
   margin: 0;
   min-width: 0;
-  font-size: 1.75rem;
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -34,19 +60,97 @@ li {
   overflow-wrap: anywhere;
 }
 
+/* Boutons et champs */
+
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
 button {
-  padding: 0.35rem 0.85rem;
-  border: 1px solid #9ca3af;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--trace);
   border-radius: 6px;
+  font-weight: 600;
   color: inherit;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
+
+button:hover {
+  border-color: var(--encre-douce);
+}
+
+:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 2px;
+}
+
+.bouton-principal {
+  border-color: var(--bleu);
+  color: #fff;
+  background: var(--bleu);
+}
+
+.bouton-principal:hover {
+  border-color: var(--bleu-fonce);
+  background: var(--bleu-fonce);
+}
+
+.bouton-danger {
+  border-color: var(--rouge);
+  color: #fff;
+  background: var(--rouge);
+}
+
+.bouton-danger:hover {
+  border-color: #8c1d17;
+  background: #8c1d17;
+}
+
+.bouton-discret {
+  padding-inline: 0.6rem;
+  border-color: transparent;
+  color: var(--bleu);
+  background: transparent;
+}
+
+.bouton-discret:hover {
+  border-color: transparent;
+  background: rgb(35 64 142 / 0.1);
+}
+
+.bouton-discret-danger {
+  color: var(--encre-douce);
+}
+
+.bouton-discret-danger:hover {
+  color: var(--rouge);
+  background: rgb(179 38 30 / 0.08);
+}
+
+input:not([type='checkbox']),
+textarea {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #8593a8;
+  border-radius: 6px;
+  color: inherit;
+  background: var(--surface);
+}
+
+input:disabled {
+  border-color: var(--filet);
+  color: var(--encre-douce);
+  background: var(--fond);
+}
+
+[aria-invalid='true'] {
+  border-color: var(--rouge);
+}
+
+/* En-tête */
 
 .entete,
 .entete-formulaire,
@@ -54,11 +158,16 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
 }
 
 .entete {
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* Aligne le libellé du bouton, et non son fond, sur le titre quand il passe à la ligne. */
+.entete .bouton-discret {
+  margin-left: -0.6rem;
 }
 
 .entete-formulaire {
@@ -68,7 +177,8 @@ button {
 .entete-formulaire input {
   flex: 1 1 14rem;
   min-width: 0;
-  padding: 0.35rem 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .entete-formulaire .erreur {
@@ -79,177 +189,394 @@ button {
 .import-export {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin-left: auto;
+}
+
+.erreur {
+  color: var(--rouge);
 }
 
 .erreur-import {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border: 1px solid var(--rouge);
+  border-radius: 6px;
+  background: var(--surface);
 }
 
 .erreur-import p {
   margin: 0;
+  font-weight: 600;
 }
+
+/* État vide et erreur de stockage */
 
 .etat {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 1.25rem;
+  padding: 4rem 1rem;
+  border-radius: 10px;
   text-align: center;
+  background: var(--surface);
+}
+
+.etat p {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Une ligne encore sans livraison : cinq arrêts vides. */
+.etat-vide::before {
+  content: '';
+  width: 15rem;
+  max-width: 100%;
+  height: 1rem;
+  background:
+    radial-gradient(circle, var(--surface) 0 4px, var(--trace) 4.5px 7px, transparent 7.5px) 0 0 / 20%
+      100%,
+    linear-gradient(var(--trace), var(--trace)) center / 80% 3px no-repeat;
 }
 
 .actions {
   justify-content: center;
 }
 
-.erreur {
-  color: #b91c1c;
+/* Synthèse : à partir de 768 px, la phrase et les commandes partagent la première ligne. */
+
+.tete-lots {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
 }
 
 .synthese {
-  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+.barre-lots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.choix-vue {
+  display: flex;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--filet);
+}
+
+.choix-vue button {
+  min-height: 2.125rem;
+  padding: 0.2rem 0.8rem;
+  border: 0;
+  color: var(--encre-douce);
+  background: transparent;
+}
+
+.choix-vue button:hover {
+  color: var(--encre);
+}
+
+.choix-vue [aria-pressed='true'] {
+  color: var(--encre);
+  background: var(--surface);
 }
 
 .synthese-phrase {
-  margin: 0 0 0.5rem;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-/* En dessous de 768 px, les tuiles passent à la ligne. */
 .synthese-tuiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1rem 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .tuile {
-  display: flex;
-  flex: 1 1 8rem;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.35rem 0.5rem;
   min-width: 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #fff;
 }
 
 .tuile-libelle {
   font-weight: 600;
 }
 
+.tuile-compte {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .barre-progression {
-  height: 0.5rem;
+  grid-column: 1 / -1;
+  height: 0.375rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #e5e7eb;
+  background: var(--trace);
 }
 
 .barre-progression div {
   height: 100%;
-  background: #15803d;
+  background: var(--vert);
+  transition: width 0.35s ease-out;
 }
 
-/* À partir de 768 px, les 5 tuiles tiennent sur une seule ligne. */
+/* Les 5 tuiles tiennent sur une ligne, chacune au-dessus de sa colonne du tableau. */
 @media (width >= 768px) {
+  main {
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .tete-lots {
+    grid-template-columns: 1fr auto;
+  }
+
+  .synthese {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
+  .barre-lots {
+    grid-area: 1 / 2 / 2 / 3;
+    align-self: start;
+  }
+
+  .synthese-phrase {
+    padding-right: 26rem;
+  }
+
   .synthese-tuiles {
-    flex-wrap: nowrap;
+    grid-template-columns: repeat(5, 1fr);
   }
 
+  .tete-alignee .synthese-tuiles {
+    gap: 0;
+    margin-inline: var(--colonne-lot) var(--colonne-actions);
+  }
+
+  .tete-alignee .tuile {
+    padding-inline: 0.6rem;
+  }
+}
+
+/* Colonnes étroites : le compte passe sous le libellé de l'environnement. */
+@media (768px <= width < 1024px) {
   .tuile {
-    flex-basis: 0;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .tuile .barre-progression {
+    margin-top: 0.35rem;
+  }
+
+  .actions-lot .bouton-discret {
+    padding-inline: 0.25rem;
   }
 }
 
-.barre-lots {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 0.75rem;
-}
+/* Tableau */
 
 .tableau {
   width: 100%;
   table-layout: fixed;
-  border-collapse: collapse;
-  background: #fff;
+  border-spacing: 0;
+  border-radius: 10px;
+  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
 .tableau th,
 .tableau td {
-  padding: 0.5rem 0.25rem;
-  border: 1px solid #e5e7eb;
+  padding: 1rem 0.25rem;
   text-align: center;
   vertical-align: top;
 }
 
-.tableau tbody th {
-  font-weight: normal;
+/* Les libellés restent visibles quand la liste des lots défile. */
+.tableau thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--filet);
+  font-weight: 600;
+  color: var(--encre-douce);
+  background: var(--surface);
+}
+
+.tableau thead th:first-child {
+  border-top-left-radius: 10px;
+}
+
+.tableau thead th:last-child {
+  border-top-right-radius: 10px;
+}
+
+.tableau tbody tr + tr > * {
+  border-top: 1px solid var(--filet);
+}
+
+.tableau tbody th,
+.tableau thead .colonne-lot {
+  padding-left: 1.25rem;
   text-align: left;
 }
 
+.tableau tbody th {
+  padding-right: 0.75rem;
+  font-weight: normal;
+}
+
+.tableau tbody strong {
+  display: block;
+  font-size: 1.125rem;
+  padding-top: 0.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 .colonne-lot {
-  width: 17%;
+  width: var(--colonne-lot);
 }
 
 .colonne-actions {
-  width: 14%;
-  min-width: 6.5rem;
+  width: var(--colonne-actions);
 }
 
 .description {
   display: block;
-  font-size: 0.85rem;
-  color: #4b5563;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--encre-douce);
 }
 
+/* Case de livraison */
+
 .case-livraison {
-  display: inline-flex;
+  position: relative;
+  z-index: 1;
+  display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 100%;
-  padding: 0.25rem;
-  border-color: transparent;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
   background: transparent;
-  font-size: 0.85rem;
   overflow-wrap: anywhere;
 }
 
-.case-livraison:hover {
-  border-color: #9ca3af;
-}
-
 .pastille {
-  padding: 0 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  height: var(--pastille);
+  padding: 0 0.6rem;
+  border: 1px solid var(--trace);
   border-radius: 999px;
   white-space: nowrap;
-  color: #374151;
-  background: #e5e7eb;
+  color: var(--encre-douce);
+  background: #f1f4f8;
 }
 
 .pastille-livre {
+  border-color: var(--vert);
+  font-weight: 700;
   color: #fff;
-  background: #15803d;
+  background: var(--vert);
+}
+
+.case-livraison:hover .pastille {
+  box-shadow: 0 0 0 3px rgb(35 64 142 / 0.25);
+}
+
+.case-date {
+  margin-top: 0.4rem;
+}
+
+.case-prevue {
+  max-width: 6rem;
+  margin-top: 0.4rem;
+  color: var(--encre-douce);
+}
+
+.case-version {
+  color: var(--encre-douce);
+}
+
+/* Tracé : deux demi-tronçons par case, de part et d'autre de la pastille. */
+
+.etape {
+  position: relative;
+}
+
+.tableau .etape::before,
+.tableau .etape::after {
+  content: '';
+  position: absolute;
+  top: calc(1rem + var(--pastille) / 2 - 1.5px);
+  width: 50%;
+  height: 3px;
+  background: var(--trace);
+}
+
+.tableau .etape::before {
+  left: 0;
+}
+
+.tableau .etape::after {
+  right: 0;
+}
+
+.tableau th + .etape::before,
+.tableau .etape:nth-last-child(2)::after {
+  content: none;
+}
+
+.tableau .relie-avant::before,
+.tableau .relie-apres::after {
+  background: var(--vert);
 }
 
 .actions-lot {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.35rem;
 }
 
 .actions-lot button {
-  padding: 0.25rem 0.4rem;
-  font-size: 0.85rem;
+  min-height: 2rem;
+  padding-block: 0.1rem;
+  font-size: 0.9rem;
 }
+
+/* Cartes (< 768 px) : le même tracé, à la verticale. */
 
 .cartes {
   display: flex;
@@ -258,16 +585,17 @@ button {
 }
 
 .carte {
-  padding: 0.75rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #fff;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
 .carte h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .carte p {
@@ -275,7 +603,7 @@ button {
 }
 
 .carte ul {
-  margin: 0.5rem 0;
+  margin: 0.75rem 0;
   padding: 0;
   list-style: none;
 }
@@ -285,13 +613,491 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.25rem 0;
-  border-top: 1px solid #e5e7eb;
+  min-height: 2.75rem;
+  padding-left: 1.75rem;
+  font-weight: 600;
 }
 
-textarea {
-  font: inherit;
+.carte .etape::before,
+.carte .etape::after {
+  content: '';
+  position: absolute;
 }
+
+.carte .etape::before {
+  z-index: 1;
+  top: calc(50% - 0.5rem);
+  left: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 3px solid var(--trace);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.carte .etape-livree::before {
+  border-color: var(--vert);
+  background: var(--vert);
+}
+
+.carte .etape:not(:last-child)::after {
+  top: 50%;
+  left: calc(0.5rem - 1.5px);
+  width: 3px;
+  height: 100%;
+  background: var(--trace);
+}
+
+.carte .relie-apres:not(:last-child)::after {
+  background: var(--vert);
+}
+
+.carte .case-livraison {
+  flex: 1;
+  flex-flow: row-reverse wrap;
+  gap: 0 0.6rem;
+  min-height: 2.75rem;
+}
+
+.carte .case-date,
+.carte .case-prevue {
+  max-width: none;
+  margin-top: 0;
+}
+
+.carte .actions-lot {
+  justify-content: flex-start;
+  margin-left: -0.6rem;
+}
+
+.carte .actions-lot button {
+  min-height: 2.75rem;
+}
+
+@media (width < 768px) {
+  .import-export {
+    margin-left: 0;
+  }
+
+  .entete h1 {
+    width: 100%;
+  }
+}
+
+/* Chronogramme : la ligne de chaque lot, étirée sur les sprints. */
+
+.chronogramme {
+  --largeur-lot: 7rem;
+  --largeur-sprint: 5.5rem;
+  --axe: 1.9rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.chronogramme-tete,
+.chronogramme-commandes,
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.chronogramme-tete {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.chronogramme-commandes {
+  gap: 0.5rem;
+}
+
+.chronogramme-commandes [aria-pressed='true'] {
+  border-color: var(--bleu);
+  color: var(--bleu);
+  background: #e6ebf7;
+}
+
+.legende {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--encre-douce);
+}
+
+.legende span::before {
+  content: '';
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.4rem;
+  border: 2px solid var(--vert);
+  border-radius: 50%;
+  vertical-align: -0.05rem;
+  background: #dcefe4;
+}
+
+.legende .legende-prod::before {
+  background: var(--vert);
+}
+
+.legende .legende-prevu::before {
+  background: var(--surface);
+}
+
+.legende .legende-prevu:not(.legende-prod)::before {
+  border-color: var(--gris-prevu);
+}
+
+.chronogramme-defilement {
+  position: relative;
+  overflow-x: auto;
+  scroll-padding-inline: calc(var(--largeur-lot) + 0.5rem) 0.5rem;
+  border: 1px solid var(--filet);
+  border-radius: 6px;
+}
+
+.chronogramme table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+}
+
+.chronogramme th,
+.chronogramme td {
+  padding: 0;
+  border-left: 1px solid var(--filet);
+  font-weight: 400;
+}
+
+.chronogramme tbody > tr > * {
+  border-top: 1px solid var(--filet);
+  vertical-align: top;
+}
+
+/* Le nom du lot reste visible pendant le défilement. */
+.chronogramme .chronogramme-lot {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  width: var(--largeur-lot);
+  min-width: var(--largeur-lot);
+  max-width: var(--largeur-lot);
+  padding: 0.6rem 0.75rem;
+  border-left: 0;
+  box-shadow: 1px 0 0 var(--trace);
+  text-align: left;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.chronogramme thead .chronogramme-lot {
+  vertical-align: bottom;
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+
+.chronogramme tbody .chronogramme-lot {
+  padding-top: calc(var(--axe) - 0.7rem);
+}
+
+.chronogramme strong {
+  display: block;
+  hyphens: auto;
+  font-weight: 700;
+  line-height: 1.4rem;
+}
+
+.chronogramme .trimestre {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.trimestre span {
+  position: sticky;
+  left: calc(var(--largeur-lot) + 0.5rem);
+}
+
+.chronogramme .sprint {
+  width: var(--largeur-sprint);
+  min-width: var(--largeur-sprint);
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--filet);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Sprint sans livraison, faite ou prévue : juste la place de son en-tête. */
+.chronogramme:not(.chronogramme-ensemble) .sprint-vide {
+  width: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.sprint-numero,
+.sprint-debut {
+  display: block;
+}
+
+.sprint-numero {
+  min-height: 1.3em;
+  font-weight: 700;
+}
+
+.sprint-debut {
+  font-size: 0.8125rem;
+  color: var(--encre-douce);
+}
+
+.sprint-vide .sprint-debut {
+  font-size: 0.75rem;
+}
+
+.chronogramme .sprint[aria-current] {
+  color: #fff;
+  background: var(--bleu);
+}
+
+.sprint[aria-current] .sprint-debut {
+  color: inherit;
+}
+
+.chronogramme td {
+  position: relative;
+  height: calc(var(--axe) * 2);
+}
+
+.chronogramme .sprint-courant {
+  background: #eef2fa;
+}
+
+.chronogramme .trajet-avant::before,
+.chronogramme .trajet-apres::after {
+  position: absolute;
+  top: calc(var(--axe) - 1.5px);
+  width: calc(50% + 1px);
+  height: 3px;
+}
+
+.trajet-avant::before,
+.trajet-apres::after {
+  background: var(--vert);
+}
+
+.trajet-avant::before {
+  content: '';
+  left: -1px;
+}
+
+.trajet-apres::after {
+  content: '';
+  right: 0;
+}
+
+/* Vers une livraison prévue : pointillé. */
+.trajet-avant-prevu::before,
+.trajet-apres-prevu::after {
+  background: repeating-linear-gradient(90deg, var(--gris-prevu) 0 4px, transparent 4px 8px);
+}
+
+.chronogramme-reste {
+  margin-top: 1.25rem;
+}
+
+.chronogramme-reste h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.evenements {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chronogramme td .evenements {
+  padding: calc(var(--axe) - 1.3rem) 0.25rem 0.6rem;
+}
+
+.chronogramme-reste .evenements {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
+/* Même vert que « Livré » ; plein pour la production, l'arrivée du circuit. */
+.evenement {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.4rem;
+  border-color: var(--vert);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  color: #0c4f30;
+  background: #dcefe4;
+}
+
+.evenement:hover {
+  border-color: var(--vert);
+  box-shadow: 0 0 0 3px rgb(35 64 142 / 0.25);
+}
+
+.evenement-prod {
+  color: #fff;
+  background: var(--vert);
+}
+
+.evenement-prevu {
+  border: 1px dashed var(--gris-prevu);
+  color: var(--encre);
+  background: var(--surface);
+}
+
+.evenement-prevu.evenement-prod {
+  border-color: var(--vert);
+  color: #0c4f30;
+}
+
+.evenement span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evenement-lot,
+.evenement-env {
+  font-weight: 700;
+}
+
+/* Dans la grille, la ligne donne déjà le nom du lot. */
+.chronogramme td .evenement-lot {
+  display: none;
+}
+
+/* Mode édition : les livraisons se glissent d'un sprint à l'autre. */
+.chronogramme-aide {
+  margin: 0 0 0.75rem;
+  color: var(--bleu);
+}
+
+.evenement-deplacable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.evenement-glisse {
+  cursor: grabbing;
+  box-shadow: 0 0.4rem 1rem rgb(23 35 60 / 0.3);
+}
+
+.evenements:has(.evenement-glisse) {
+  z-index: 2;
+}
+
+.chronogramme .sprint-cible {
+  background: #cdd7ef;
+}
+
+/* Vue d'ensemble : les 3 ans tiennent en largeur, chaque livraison devient un point. */
+.chronogramme-ensemble {
+  --largeur-sprint: 1.1rem;
+  --axe: 1.4rem;
+}
+
+.chronogramme-ensemble table {
+  width: 100%;
+  min-width: calc(var(--largeur-lot) + var(--nombre-sprints) * var(--largeur-sprint));
+}
+
+.chronogramme-ensemble .trimestre {
+  overflow: hidden;
+  padding-inline: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.chronogramme-ensemble .trimestre span {
+  position: static;
+}
+
+/* Trimestre entamé en début ou en fin de période : pas la place pour son nom. */
+.chronogramme-ensemble .trimestre-court span {
+  display: none;
+}
+
+.chronogramme-ensemble .sprint {
+  font-size: 0.75rem;
+}
+
+.chronogramme-ensemble td,
+.chronogramme-ensemble .sprint {
+  border-left-color: transparent;
+}
+
+.chronogramme-ensemble .sprint-debut,
+.chronogramme-ensemble .sprint-prefixe,
+.chronogramme-ensemble .sprint:not(.sprint-repere, [aria-current]) .sprint-numero {
+  visibility: hidden;
+}
+
+.chronogramme-ensemble .sprint-debut,
+.chronogramme-ensemble .sprint-prefixe {
+  display: none;
+}
+
+.chronogramme-ensemble td .evenements {
+  justify-items: center;
+  gap: 2px;
+  padding: calc(var(--axe) - 0.4375rem) 0 0.5rem;
+}
+
+.chronogramme-ensemble td li {
+  line-height: 0;
+}
+
+.chronogramme-ensemble td .evenement {
+  width: 0.875rem;
+  height: 0.875rem;
+  min-height: 0;
+  padding: 0;
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 50%;
+}
+
+.chronogramme-ensemble td .evenement span {
+  display: none;
+}
+
+@media (width < 768px) {
+  .chronogramme {
+    --largeur-lot: 6.5rem;
+    padding: 0.75rem;
+  }
+
+  .barre-lots {
+    gap: 0.5rem;
+  }
+
+  .choix-vue button {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* Fenêtres */
 
 .voile {
   position: fixed;
@@ -300,22 +1106,26 @@ textarea {
   display: flex;
   overflow-y: auto;
   padding: 1rem;
-  background: rgb(17 24 39 / 0.5);
+  background: rgb(23 35 60 / 0.55);
+  animation: apparition 0.15s ease-out;
 }
 
 .modale {
   width: 100%;
-  max-width: 28rem;
+  max-width: 29rem;
   margin: auto;
-  padding: 1rem;
-  border-radius: 8px;
-  background: #fff;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1.25rem 3rem rgb(23 35 60 / 0.3);
   overflow-wrap: anywhere;
 }
 
 .modale h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .modale form {
@@ -324,21 +1134,18 @@ textarea {
   gap: 0.35rem;
 }
 
+.modale label {
+  font-weight: 600;
+}
+
+.modale input + label,
+.modale .erreur + label {
+  margin-top: 0.75rem;
+}
+
 .modale form input:not([type='checkbox']),
 .modale textarea {
   width: 100%;
-  padding: 0.35rem 0.5rem;
-}
-
-.sous-titre {
-  margin: -0.5rem 0 0.75rem;
-  color: #4b5563;
-}
-
-.champ-coche {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .modale textarea {
@@ -349,10 +1156,52 @@ textarea {
   margin: 0;
 }
 
+.sous-titre {
+  margin: -0.75rem 0 1rem;
+  color: var(--encre-douce);
+}
+
+.champ-coche {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--filet);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.champ-coche:has(:checked) {
+  border-color: var(--vert);
+}
+
+.champ-coche input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--vert);
+}
+
 .modale-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.75rem;
-  margin-top: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -56,7 +56,7 @@ describe('Modifier une livraison', () => {
     render(<App />);
     const bouton = laCase('Lot 2 – Préprod');
     expect(bouton).toHaveTextContent(/^Livré10\/12\/2026v2\.0\.2$/);
-    expect(laCase('Lot 2 – Prod')).toHaveTextContent(/^Non livré$/);
+    expect(laCase('Lot 2 – Prod')).toHaveTextContent(/^Non livréprévu le 01\/02\/2027$/);
   });
 
   it('affiche seulement « Livré » si date et version sont vides', () => {
@@ -93,5 +93,23 @@ describe('Modifier une livraison', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(laCase('Lot 1 – Prod')).toHaveTextContent(/^Livré02\/11\/2026v1\.0\.1$/);
     expect(localStorage.getItem(CLE_STOCKAGE)).toBe(avant);
+  });
+
+  it('enregistre la date prévue, livré ou non, et la conserve après rechargement', () => {
+    avecExemple();
+    const champPrevue = () => screen.getByLabelText('Date prévue');
+    cliquer('Lot 2 – Prod : Non livré');
+    expect(champPrevue()).toHaveValue('2027-02-01');
+    saisir(champPrevue(), '2027-03-01');
+    cliquer('Enregistrer');
+    cleanup();
+    render(<App />);
+    expect(laCase('Lot 2 – Prod')).toHaveTextContent('prévu le 01/03/2027');
+    cliquer('Lot 2 – Prod : Non livré');
+    fireEvent.click(coche());
+    cliquer('Enregistrer');
+    expect(laCase('Lot 2 – Prod')).toHaveTextContent(/^Livré05\/03\/2026$/);
+    cliquer('Lot 2 – Prod : Livré');
+    expect(champPrevue()).toHaveValue('2027-03-01');
   });
 });

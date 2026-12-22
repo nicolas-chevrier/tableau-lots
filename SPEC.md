@@ -35,6 +35,7 @@ type EnvironnementId = 'dev' | 'ia' | 'iia' | 'preprod' | 'prod';
 
 interface Livraison {
   livre: boolean;          // livré / non livré
+  datePrevue?: string;     // date prévue, format ISO 'AAAA-MM-JJ', facultative
   date?: string;           // date de livraison, format ISO 'AAAA-MM-JJ', facultative
   version?: string;        // numéro de version libre, ex. '1.2.0', facultatif
 }
@@ -54,7 +55,7 @@ interface Projet {
 
 Règles :
 - Un lot nouvellement créé a ses 5 livraisons à `{ livre: false }`.
-- Quand une livraison est `livre: false`, elle ne porte ni date ni version (elles sont effacées à l'enregistrement).
+- Quand une livraison est `livre: false`, elle ne porte ni date de livraison ni version (elles sont effacées à l'enregistrement). La date prévue est conservée dans tous les cas.
 - Aucune contrainte d'ordre entre environnements : on peut marquer un lot livré en Prod sans qu'il le soit en Préprod (pas d'alerte).
 
 ### 4.2 Persistance
@@ -71,14 +72,14 @@ Le bouton « Charger des données d'exemple » remplace le projet par :
 
 - Nom du projet : `Projet exemple`
 - `Lot 1` – description « Socle et authentification » : livré en Dev (2026-09-01, 1.0.0), IA (2026-09-15, 1.0.0), IIA (2026-10-01, 1.0.1), Préprod (2026-10-15, 1.0.1), Prod (2026-11-02, 1.0.1).
-- `Lot 2` – description « Gestion des dossiers » : livré en Dev (2026-10-20, 2.0.0), IA (2026-11-05, 2.0.0), IIA (2026-11-25, 2.0.2) ; non livré en Préprod et Prod.
-- `Lot 3` – description « Tableaux de bord » : livré en Dev (2026-12-01, 3.0.0-rc1) ; non livré ailleurs.
+- `Lot 2` – description « Gestion des dossiers » : livré en Dev (2026-10-20, 2.0.0), IA (2026-11-05, 2.0.0), IIA (2026-11-25, 2.0.2) ; non livré en Préprod (prévu le 2027-01-11) et Prod (prévu le 2027-02-01).
+- `Lot 3` – description « Tableaux de bord » : livré en Dev (2026-12-01, 3.0.0-rc1) ; non livré en IA (prévu le 2027-02-15), IIA (2027-03-15), Préprod (2027-04-12) et Prod (2027-05-10).
 
 ### 4.4 Format d'import / export
 
 Fichier JSON identique au contenu du `localStorage` : `{ "version": 1, "projet": { ... } }`.
 
-Un fichier est **valide** si : c'est du JSON, `version` vaut `1`, `projet.nom` est une chaîne non vide, `projet.lots` est un tableau dont chaque élément a un `id` (chaîne), un `nom` (chaîne non vide), une `description` (chaîne), et un objet `livraisons` contenant les 5 clés d'environnement, chacune avec `livre` booléen et éventuellement `date` (chaîne `AAAA-MM-JJ`) et `version` (chaîne).
+Un fichier est **valide** si : c'est du JSON, `version` vaut `1`, `projet.nom` est une chaîne non vide, `projet.lots` est un tableau dont chaque élément a un `id` (chaîne), un `nom` (chaîne non vide), une `description` (chaîne), et un objet `livraisons` contenant les 5 clés d'environnement, chacune avec `livre` booléen et éventuellement `datePrevue` et `date` (chaînes `AAAA-MM-JJ`) et `version` (chaîne).
 
 ## 5. Écran unique : `/`
 
@@ -116,10 +117,24 @@ Visible uniquement s'il y a au moins un lot. Il contient :
 
 **Case de livraison** (même rendu dans le tableau et les cartes) — c'est un bouton cliquable :
 - Livré : pastille verte avec le texte « Livré », et en dessous la date au format `JJ/MM/AAAA` et la version préfixée de « v » (ex. « 15/09/2026 » et « v1.0.0 ») ; si date ou version absente, la ligne correspondante n'est pas affichée.
-- Non livré : pastille grise avec le texte « Non livré », rien d'autre.
+- Non livré : pastille grise avec le texte « Non livré » et, si elle est renseignée, la date prévue (« prévu le 11/01/2027 »).
 - La couleur n'est pas la seule information (le texte « Livré » / « Non livré » est toujours présent).
 - Nom accessible du bouton : « {nom du lot} – {environnement} : {Livré|Non livré} » (ex. « Lot 2 – Préprod : Non livré »).
 - Un clic ouvre la fenêtre « Modifier une livraison » (§ 5.4.3).
+
+### 5.3 bis Vue chronogramme
+
+Un sélecteur « Tableau » / « Chronogramme », à côté de « Ajouter un lot », remplace le tableau par un chronogramme (visible dès qu'il y a au moins un lot ; « Tableau » par défaut au chargement).
+
+- Une ligne par lot, une colonne par sprint de 3 semaines (du lundi au dimanche). Repère fixe : le sprint 10 débute le 21/12/2026, donc le sprint 1 le 15/06/2026.
+- Les colonnes des sprints sans livraison, faite ou prévue, sont plus étroites (sauf en vue d'ensemble).
+- Du sprint 1 au sprint 45 (qui débute le 25/12/2028 et contient la fin de 2028) ; le début recule jusqu'à la première livraison si elle est antérieure ; les colonnes d'avant le sprint 1 n'ont pas de numéro. Les sprints sont regroupés par trimestre, d'après leur premier jour.
+- Chaque livraison faite apparaît dans le sprint de sa date, avec l'environnement et la version ; chaque livraison non faite ayant une date prévue apparaît dans le sprint de cette date, en contour pointillé avec la mention « prévu ». La date exacte est dans l'infobulle et le nom accessible. La production est en vert plein, les autres environnements en vert clair. Une ligne pleine relie la première à la dernière livraison faite du lot, un pointillé va jusqu'à la dernière prévue.
+- Le sprint en cours est mis en évidence et visible à l'ouverture ; « Sprint en cours » y ramène. Le défilement horizontal se fait dans le chronogramme, pas dans la page.
+- « Vue d'ensemble » resserre les colonnes : chaque livraison devient un point.
+- Un clic sur une livraison ouvre la fenêtre « Modifier une livraison » (§ 5.4.3).
+- « Mode édition » : une livraison se glisse (souris ou doigt) vers un autre sprint, ou se déplace d'un sprint avec les flèches gauche et droite. Sa date (réelle si elle est faite, prévue sinon) est décalée d'autant de fois 3 semaines, donc garde le même jour dans le sprint, et est enregistrée aussitôt. Échap, ou lâcher hors des sprints, annule. Un simple clic ouvre toujours la fenêtre.
+- Les livraisons faites sans date, et celles datées de plus de 3 ans avant le sprint 1 ou après le sprint 45, sont listées sous le chronogramme.
 
 ### 5.4 Fenêtres de saisie (boîtes de dialogue modales)
 
@@ -142,7 +157,8 @@ Toutes les fenêtres : `role="dialog"` avec un titre ; fermeture par « Annuler 
 
 - Titre : « Modifier une livraison », sous-titre « {nom du lot} – {environnement} ».
 - Champs :
-  - case à cocher « Livré » (cochée si livré) ;
+  - « Date prévue » (champ `type="date"`, facultatif, toujours modifiable) ;
+  - case à cocher « Livré » (cochée si livré ; reçoit le focus à l'ouverture) ;
   - « Date de livraison » (champ `type="date"`, facultatif) ;
   - « Version » (texte, facultatif, 30 caractères max, ex. « 1.2.0 »).
 - Quand « Livré » est décoché, les champs Date et Version sont désactivés.
@@ -202,7 +218,7 @@ Toutes les fenêtres : `role="dialog"` avec un titre ; fermeture par « Annuler 
 - Réordonnancement des lots (glisser-déposer), tri, filtres, recherche.
 - Historique des livraisons (seul l'état courant est conservé), annulation (undo).
 - Contrôle de cohérence entre environnements (ex. livré en Prod sans Préprod).
-- Dates prévisionnelles, alertes de retard.
+- Alertes de retard.
 - Mode sombre, internationalisation.
 
 ## 8. Hypothèses

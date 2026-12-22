@@ -19,8 +19,15 @@ export default function CaseLivraison({ nomLot, environnement, livraison, onClic
       onClick={onClick}
     >
       <span className={livraison.livre ? 'pastille pastille-livre' : 'pastille'}>{etat}</span>
-      {livraison.livre && livraison.date && <span>{formaterDate(livraison.date)}</span>}
-      {livraison.livre && livraison.version && <span>v{livraison.version}</span>}
+      {!livraison.livre && livraison.datePrevue && (
+        <span className="case-prevue">prévu le {formaterDate(livraison.datePrevue)}</span>
+      )}
+      {livraison.livre && livraison.date && (
+        <span className="case-date">{formaterDate(livraison.date)}</span>
+      )}
+      {livraison.livre && livraison.version && (
+        <span className="case-version">v{livraison.version}</span>
+      )}
     </button>
   );
 }
